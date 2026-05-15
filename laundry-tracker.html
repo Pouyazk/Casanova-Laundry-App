@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laundry — Room 1–16</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FFFFFF;
+    --border: #E0DDD6;
+    --text: #1A1916;
+    --muted: #8A8880;
+    --accent: #2A5C45;
+    --accent-light: #D6EDE4;
+    --accent-mid: #4A9870;
+    --danger: #C0392B;
+    --danger-light: #FDECEA;
+    --amber: #B06A00;
+    --amber-light: #FFF0D6;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .header-left h1 {
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .header-left p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 1px;
+    font-family: var(--mono);
+  }
+
+  .sync-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--bg);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .sync-pill:hover { background: var(--border); }
+
+  .sync-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .sync-dot.ok { background: var(--accent-mid); }
+  .sync-dot.err { background: var(--danger); }
+  .sync-dot.loading { background: #E09000; animation: blink 0.9s infinite; }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  main { padding: 24px; max-width: 680px; margin: 0 auto; }
+
+  .tabs {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 24px;
+    background: var(--border);
+    padding: 3px;
+    border-radius: var(--radius-sm);
+    width: fit-content;
+  }
+
+  .tab {
+    padding: 6px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.15s;
+    font-family: var(--sans);
+  }
+
+  .tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+    margin-top: 20px;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .machines-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  @media (max-width: 420px) {
+    .machines-grid { grid-template-columns: repeat(2, 1fr); }
+    main { padding: 16px; }
+  }
+
+  .machine-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+    user-select: none;
+  }
+
+  .machine-card:hover { border-color: #C0BDB5; }
+  .machine-card:active { transform: scale(0.98); }
+
+  .machine-card.occupied {
+    background: var(--accent-light);
+    border-color: var(--accent-mid);
+    cursor: default;
+  }
+
+  .machine-card.occupied:hover { border-color: var(--accent); }
+
+  .machine-icon {
+    font-size: 20px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .machine-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+
+  .machine-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 2px 7px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .machine-card.occupied .machine-badge {
+    background: var(--accent);
+    color: white;
+    border-color: transparent;
+  }
+
+  .machine-user {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    margin-top: 8px;
+  }
+
+  .machine-time {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  .free-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 6px;
+    font-size: 12px;
+    font-family: var(--sans);
+    font-weight: 500;
+    border: 1px solid var(--accent-mid);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .free-btn:hover { background: rgba(74,152,112,0.12); }
+
+  /* Modal */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20,18,14,0.5);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+
+  @media (min-width: 480px) {
+    .overlay { align-items: center; padding: 24px; }
+  }
+
+  .overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 24px;
+    width: 100%;
+    max-width: 400px;
+    max-height: 85vh;
+    overflow-y: auto;
+    animation: slideUp 0.2s ease;
+  }
+
+  @media (min-width: 480px) {
+    .modal { border-radius: var(--radius); }
+  }
+
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .modal-handle {
+    width: 36px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+    display: block;
+  }
+
+  @media (min-width: 480px) { .modal-handle { display: none; } }
+
+  .modal h3 {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  .name-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+
+  .name-btn {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font-size: 13px;
+    font-family: var(--sans);
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    transition: all 0.1s;
+  }
+
+  .name-btn:hover { background: var(--border); }
+
+  .name-btn.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .modal-actions { display: flex; gap: 8px; }
+
+  .btn-cancel {
+    flex: 1;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-size: 14px;
+    font-family: var(--sans);
+    cursor: pointer;
+    color: var(--muted);
+  }
+
+  .btn-confirm {
+    flex: 2;
+    padding: 11px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: white;
+    font-size: 14px;
+    font-family: var(--sans);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-confirm:hover { background: #234E3A; }
+  .btn-confirm:disabled { background: var(--border); color: var(--muted); cursor: default; }
+
+  /* Log */
+  .log-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 14px; font-size: 11px; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 400; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+
+  .dur-badge {
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--accent-light);
+    color: var(--accent);
+    display: inline-block;
+  }
+
+  .ongoing-badge {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .loading-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: var(--mono);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Laundry Room</h1>
+    <p>3 washers · 3 dryers</p>
+  </div>
+  <div class="sync-pill" onclick="loadState()" id="sync-pill">
+    <div class="sync-dot loading" id="sync-dot"></div>
+    <span id="sync-label">Connecting...</span>
+  </div>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('machines')">Machines</button>
+    <button class="tab" onclick="showTab('log')">History</button>
+  </div>
+
+  <div id="tab-machines">
+    <div id="machines-loading" class="loading-state">Loading...</div>
+    <div id="machines-content" style="display:none">
+      <div class="section-label">Washers</div>
+      <div class="machines-grid" id="washers"></div>
+      <div class="section-label">Dryers</div>
+      <div class="machines-grid" id="dryers"></div>
+    </div>
+  </div>
+
+  <div id="tab-log" style="display:none">
+    <div class="log-wrap">
+      <div id="log-loading" class="loading-state">Loading...</div>
+      <div id="log-content" style="display:none">
+        <table>
+          <thead><tr><th>Machine</th><th>Person</th><th>Started</th><th>Duration</th></tr></thead>
+          <tbody id="log-body"></tbody>
+        </table>
+        <div id="log-empty" class="empty-state" style="display:none">No cycles recorded yet</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3 id="modal-title">Who's using this machine?</h3>
+    <div class="name-grid" id="name-grid"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm" id="btn-confirm" onclick="confirmStart()" disabled>Start cycle</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ── FIREBASE CONFIG ─────────────────────────────────────
+// 1. Go to https://console.firebase.google.com
+// 2. Create a project → Add a web app → copy the firebaseConfig below
+// 3. Go to Build → Realtime Database → Create database (start in test mode)
+// 4. Replace the config object below with yours
+const firebaseConfig = {
+  apiKey: "AIzaSyAwRO9C5vS5mpwKHo8ZYyTd_J6ZZNtdN-k",
+  authDomain: "laundry-app-7b1dd.firebaseapp.com",
+  databaseURL: "https://laundry-app-7b1dd-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "laundry-app-7b1dd",
+  storageBucket: "laundry-app-7b1dd.firebasestorage.app",
+  messagingSenderId: "258202957596",
+  appId: "1:258202957596:web:9353f18ae3fdac88fb2cd9",
+  measurementId: "G-BX5922EHXY"
+};
+// ────────────────────────────────────────────────────────
+
+const NAMES = ["Gauri","Shumona","Simone","Christine","Amnah","Amani","Vlad","Matheo","Steph","Kim","Mahnoor","Vincent","Pouya","Cara","Saloni","Jake","Other"];
+const MACHINES = [
+  {id:"w1",type:"washer",label:"Washer 1"},
+  {id:"w2",type:"washer",label:"Washer 2"},
+  {id:"w3",type:"washer",label:"Washer 3"},
+  {id:"d1",type:"dryer",label:"Dryer 1"},
+  {id:"d2",type:"dryer",label:"Dryer 2"},
+  {id:"d3",type:"dryer",label:"Dryer 3"},
+];
+
+let state = { machines: {}, log: [] };
+let pendingMachineId = null;
+let selectedName = null;
+let db = null;
+let dbRef = null;
+let configured = false;
+
+function setSyncStatus(s, text) {
+  document.getElementById("sync-dot").className = "sync-dot " + s;
+  document.getElementById("sync-label").textContent = text;
+}
+
+function showMachines() {
+  document.getElementById("machines-loading").style.display = "none";
+  document.getElementById("machines-content").style.display = "";
+}
+
+// Init Firebase and subscribe to real-time updates
+function initFirebase() {
+  try {
+    if (firebaseConfig.apiKey === "YOUR_API_KEY") {
+      setSyncStatus("err", "Not configured");
+      showMachines();
+      renderMachines();
+      renderLog();
+      return;
+    }
+    configured = true;
+    const app = initializeApp(firebaseConfig);
+    db = getDatabase(app);
+    dbRef = ref(db, "laundry");
+    setSyncStatus("loading", "Connecting...");
+
+    // Real-time listener — updates all devices instantly
+    onValue(dbRef, (snapshot) => {
+      const data = snapshot.val();
+      state = data || { machines: {}, log: [] };
+      setSyncStatus("ok", new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}));
+      showMachines();
+      renderMachines();
+      renderLog();
+    }, (err) => {
+      setSyncStatus("err", "Offline");
+      showMachines();
+    });
+  } catch(e) {
+    setSyncStatus("err", "Config error");
+    showMachines();
+    renderMachines();
+  }
+}
+
+async function saveState(newState) {
+  state = newState;
+  renderMachines();
+  renderLog();
+  if (!configured || !dbRef) return;
+  setSyncStatus("loading", "Saving...");
+  try {
+    await set(dbRef, newState);
+    // Status will update via onValue listener
+  } catch(e) {
+    setSyncStatus("err", "Save failed");
+  }
+}
+
+function formatTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"}) + " " + d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+}
+
+function elapsed(ts) {
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 60) return m + "m ago";
+  return Math.floor(m/60) + "h" + (m%60 > 0 ? (m%60)+"m" : "") + " ago";
+}
+
+function fmtDur(mins) {
+  if (mins < 60) return mins + "m";
+  return Math.floor(mins/60) + "h" + (mins%60 > 0 ? (mins%60)+"m" : "");
+}
+
+function renderMachines() {
+  ["washers","dryers"].forEach(id => document.getElementById(id).innerHTML = "");
+  MACHINES.forEach(m => {
+    const occ = state.machines ? state.machines[m.id] : null;
+    const card = document.createElement("div");
+    card.className = "machine-card " + (occ ? "occupied" : "free");
+    if (occ) {
+      card.innerHTML = `
+        <span class="machine-icon">${m.type === "washer" ? "🫧" : "♨️"}</span>
+        <div class="machine-name">${m.label}</div>
+        <span class="machine-badge">In use</span>
+        <div class="machine-user">${occ.name}</div>
+        <div class="machine-time">Since ${formatTime(occ.startedAt)}<br>${elapsed(occ.startedAt)}</div>
+        <button class="free-btn" onclick="window._freeMachine('${m.id}', event)">Mark as free</button>
+      `;
+    } else {
+      card.innerHTML = `
+        <span class="machine-icon">${m.type === "washer" ? "🫧" : "♨️"}</span>
+        <div class="machine-name">${m.label}</div>
+        <span class="machine-badge">Free</span>
+      `;
+      card.addEventListener("click", () => openModal(m.id, m.label));
+    }
+    document.getElementById(m.type === "washer" ? "washers" : "dryers").appendChild(card);
+  });
+}
+
+function renderLog() {
+  const tbody = document.getElementById("log-body");
+  const empty = document.getElementById("log-empty");
+  document.getElementById("log-content").style.display = "";
+  document.getElementById("log-loading").style.display = "none";
+
+  const active = Object.entries(state.machines || {}).map(([id, occ]) => {
+    const m = MACHINES.find(x => x.id === id);
+    return { machine: m ? m.label : id, name: occ.name, startedAt: occ.startedAt, endedAt: null };
+  });
+  const all = [...active, ...(state.log || [])];
+  if (!all.length) { tbody.innerHTML = ""; empty.style.display = ""; return; }
+  empty.style.display = "none";
+  tbody.innerHTML = all.map(e => `
+    <tr>
+      <td>${e.machine}</td>
+      <td>${e.name}</td>
+      <td style="font-family:var(--mono);font-size:11px">${formatTime(e.startedAt)}</td>
+      <td>${e.endedAt ? `<span class="dur-badge">${fmtDur(e.durationMins)}</span>` : `<span class="ongoing-badge">ongoing</span>`}</td>
+    </tr>
+  `).join("");
+}
+
+function openModal(id, label) {
+  pendingMachineId = id; selectedName = null;
+  document.getElementById("modal-title").textContent = "Who's using " + label + "?";
+  document.getElementById("btn-confirm").disabled = true;
+  const grid = document.getElementById("name-grid");
+  grid.innerHTML = "";
+  NAMES.forEach(n => {
+    const btn = document.createElement("button");
+    btn.className = "name-btn"; btn.textContent = n;
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".name-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedName = n;
+      document.getElementById("btn-confirm").disabled = false;
+    });
+    grid.appendChild(btn);
+  });
+  document.getElementById("modal-overlay").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("modal-overlay").classList.remove("open");
+  pendingMachineId = null; selectedName = null;
+}
+
+async function confirmStart() {
+  if (!selectedName || !pendingMachineId) return;
+  const ns = JSON.parse(JSON.stringify(state));
+  if (!ns.machines) ns.machines = {};
+  ns.machines[pendingMachineId] = { name: selectedName, startedAt: Date.now() };
+  closeModal();
+  await saveState(ns);
+}
+
+async function freeMachine(id, e) {
+  e.stopPropagation();
+  const occ = state.machines ? state.machines[id] : null;
+  if (!occ) return;
+  const m = MACHINES.find(x => x.id === id);
+  const ns = JSON.parse(JSON.stringify(state));
+  const durationMins = Math.floor((Date.now() - occ.startedAt) / 60000);
+  if (!ns.log) ns.log = [];
+  ns.log.unshift({ machine: m ? m.label : id, name: occ.name, startedAt: occ.startedAt, endedAt: Date.now(), durationMins });
+  if (ns.log.length > 100) ns.log = ns.log.slice(0, 100);
+  delete ns.machines[id];
+  await saveState(ns);
+}
+
+function showTab(t) {
+  document.getElementById("tab-machines").style.display = t === "machines" ? "" : "none";
+  document.getElementById("tab-log").style.display = t === "log" ? "" : "none";
+  document.querySelectorAll(".tab").forEach((el,i) => el.classList.toggle("active", (i===0&&t==="machines")||(i===1&&t==="log")));
+  if (t === "log") renderLog();
+}
+
+// Expose functions to HTML onclick handlers
+window._freeMachine = freeMachine;
+window.showTab = showTab;
+window.closeModal = closeModal;
+window.confirmStart = confirmStart;
+
+document.getElementById("modal-overlay").addEventListener("click", function(e) {
+  if (e.target === this) closeModal();
+});
+
+document.getElementById("sync-pill").addEventListener("click", () => {
+  if (db && dbRef) setSyncStatus("loading", "Listening...");
+});
+
+initFirebase();
+</script>
+</body>
+</html>
